@@ -1,47 +1,81 @@
 import json
 import os
 
+filename="details.json"
+nameFile="nameFile.json"
 class Employee:
-    def __init__(self, id, name, position):
-        self.id=id
-        self.name=name
-        self.position=position
-
-    def saveData(self):
-        #path to your json file
-        filename="details.json"
+    def saveData(self, id, name, position):
         data={}
         if(os.path.exists(filename)):
             try:
-                with open("details.json", 'r')as file:
+                with open(filename, 'r')as file:
                     data=json.load(file)
+                with open(nameFile, 'r')as nfile:
+                    names=json.load(nfile)
             except json.JSONDecodeError: #file corrupt error
                 print("File is corrupt/ unreadable. Creating a new file")   
                 data={}
+                names={}
+        else:
+            names={}
 
-        data[str(self.id)]={
-            "name":self.name,
-            "position":self.position
+        if str(id) in data:
+            print("Employee ID already exists. Use editData to modify existing data.")
+            return
+        
+        data[str(id)]={
+            "name":name,
+            "position":position
         }
+        if name in names:
+            names[name].append(id)
+        else:
+            names[name]=[id]
+
+        with open(nameFile, 'w')as nfile:
+            json.dump(names, nfile, indent=4)
+
         with open(filename, 'w')as f:
             json.dump(data, f, indent=4)
             print("Data uploaded")
     
-    def editData(self, name=None, position=None):
-        filename="details.json"
+    def editData(self, id, name=None, position=None):
         if(os.path.exists(filename)):
             try:
-                with open("details.json", 'r')as file:
+                with open(filename, 'r')as file:
                     data=json.load(file)
+                with open(nameFile, 'r')as nfile:
+                    names=json.load(nfile)
             except json.JSONDecodeError:
                 print("File is corrupt. Cannot edit data.")
                 return
 
-            if str(self.id) in data:
+            if str(id) in data:
                 if name:
-                    data[str(self.id)]["name"]=name
-                if position:
-                    data[str(self.id)]["position"]=position
+                    #finding the name and removing the id from it
+                    old_name=data[str(id)]["name"]
+                    if old_name in names: #deleting the old id entry
+                        entry=names[old_name]
+                        try:
+                            entry.remove(id)
+                        except:
+                            entry=[]
+                        if(len(entry)==0):
+                            del names[old_name]
+                        else:
+                            names[old_name]=entry
+
+                    #appending the new id to the new name
+                    names[(name)]=names[name].append(id) if name in names else [self.id]
+
+                    with open("nameFile.json", 'w')as nfile:
+                        json.dump(names, nfile, indent=4) #updating names file
+
+                    #adding the new name with id
+                    data[str(id)]["name"]=name
+
+                if position: #updating position
+                    data[str(id)]["position"]=position
                 
                 with open(filename, 'w')as f:
                     json.dump(data, f, indent=4)
@@ -51,18 +85,34 @@ class Employee:
         else:
             print("No data file found to edit.")
     
-    def deleteData(self):
-        filename="details.json"
+    def deleteData(self, id):
         if(os.path.exists(filename)):
             try:
-                with open("details.json", 'r')as file:
+                with open(filename, 'r')as file:
                     data=json.load(file)
+                with open(nameFile, 'r')as nfile:
+                    names=json.load(nfile)
             except json.JSONDecodeError:
                 print("File is corrupt. Cannot delete data.")
                 return
+            
+            if str(id) in data:
+                old_name=data[str(id)]["name"]
+                if old_name in names: #deleting the name id entry
+                    entry=names[old_name]
+                    try:
+                        entry.remove(id)
+                    except:
+                        entry=[]
+                    if(len(entry)==0):
+                        del names[old_name]
+                    else:
+                        names[old_name]=entry
 
-            if str(self.id) in data:
-                del data[str(self.id)]
+                with open("nameFile.json", 'w')as nfile:
+                    json.dump(names, nfile, indent=4) #updating names file
+
+                del data[str(id)]
                 with open(filename, 'w')as f:
                     json.dump(data, f, indent=4)
                     print("Data deleted successfully")
@@ -70,3 +120,42 @@ class Employee:
                 print("Employee ID not found.")
         else:
             print("No data file found to delete from.")
+
+    def displayData(self):
+        filename="details.json"
+        if(os.path.exists(filename)):
+            try:
+                with open("details.json", 'r')as file:
+                    data=json.load(file)
+            except json.JSONDecodeError:
+                print("File is corrupt. Cannot display data.")
+                return
+
+            for id in data:
+                emp_data=data[str(id)]
+                print(f"ID: {id}")
+                print(f"Name: {emp_data['name']}")
+                print(f"Position: {emp_data['position']}")
+                print("-----")
+        else:
+            print("No data file found to display from.")
+
+    def displayData(self, id):
+        filename="details.json"
+        if(os.path.exists(filename)):
+            try:
+                with open("details.json", 'r')as file:
+                    data=json.load(file)
+            except json.JSONDecodeError:
+                print("File is corrupt. Cannot display data.")
+                return
+
+            if str(id) in data:
+                emp_data=data[str(id)]
+                print(f"ID: {id}")
+                print(f"Name: {emp_data['name']}")
+                print(f"Position: {emp_data['position']}")
+            else:
+                print("Employee ID not found.")
+        else:
+            print("No data file found to display from.")
