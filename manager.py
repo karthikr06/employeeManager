@@ -121,7 +121,7 @@ class Employee:
         else:
             print("No data file found to delete from.")
 
-    def displayData(self):
+    def displayAllData(self):
         filename="details.json"
         if(os.path.exists(filename)):
             try:
@@ -159,3 +159,49 @@ class Employee:
                 print("Employee ID not found.")
         else:
             print("No data file found to display from.")
+
+def main():
+    E=Employee()
+    print("Options: ")
+    print("1. Add Data")
+    print("2. Edit Data")
+    print("3. Delete Data")
+    print("4. Display Data")
+    print("0. Exit")
+    while True:
+        choice=input("Enter choice: ")
+        if choice=='1':
+            id=input("Enter Employee ID: ")
+            name=input("Enter Employee Name: ")
+            position=input("Enter Employee Position: ")
+            if(id==None):
+                print("Employee ID cannot be empty.")
+                continue
+            E.saveData(id, name, position)
+        elif choice=='2':
+            id=input("Enter Employee ID to edit: ")
+            name=input("Enter new name (leave blank to keep unchanged): ")
+            position=input("Enter new position (leave blank to keep unchanged): ")
+            name=name if name.strip() else None
+            position=position if position.strip() else None
+            E.editData(id, name, position)
+        elif choice=='3':
+            id=input("Enter Employee ID to delete: ")
+            E.deleteData(id)
+        elif choice=='4':
+            sub_choice=input("Display (1) All Data or (2) Specific ID? ")
+            if sub_choice=='1':
+                E.displayAllData()
+            elif sub_choice=='2':
+                id=input("Enter Employee ID to display: ")
+                E.displayData(id)
+            else:
+                print("Invalid sub-choice.")
+        elif choice=='0':
+            print("Exiting.")
+            break
+        else:
+            print("Invalid choice.")
+
+if __name__ == "__main__":
+    main()
